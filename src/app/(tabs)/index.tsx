@@ -63,11 +63,7 @@ export default observer(function Home() {
             </View>
           ) : (
             items.map((e, i) => (
-              <Pressable
-                key={e.id}
-                onLongPress={() => confirmDelete(e)}
-                style={[s.item, i === items.length - 1 && { borderBottomWidth: 0 }]}
-              >
+              <Pressable key={e.id} onLongPress={() => confirmDelete(e)} style={[s.item, i === items.length - 1 && { borderBottomWidth: 0 }]}>
                 <Ur size={18} weight="med">{entryTitle(e)}</Ur>
                 <Num size={19} weight="bold">{money(e.amount)}</Num>
               </Pressable>
@@ -86,6 +82,11 @@ export default observer(function Home() {
             <Ur size={18} weight="bold" color="#fff" style={{ lineHeight: 30 }}>بول کر لکھیں</Ur>
           </Pressable>
         </View>
+
+        <Pressable style={s.chatBtn} onPress={() => router.push('/chat')}>
+          <Ionicons name="chatbubble-ellipses" size={22} color={C.blue} />
+          <Ur size={17} weight="bold" color={C.blue} style={{ lineHeight: 28 }}>بات کریں (AI سے پوچھیں)</Ur>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -99,4 +100,5 @@ const s = StyleSheet.create({
   list: { backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
   item: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line },
   big: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 16, paddingVertical: 16 },
+  chatBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.blue, borderRadius: 16, paddingVertical: 14, marginTop: 2 },
 });
