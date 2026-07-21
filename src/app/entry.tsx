@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Ur, Num } from '@/components/ui';
-import { C, F, CATEGORY_LIST, CATEGORIES, UNITS, type Category, type Unit } from '@/theme/tokens';
+import { C, F } from '@/theme/tokens';
 import { num, money, todayStr } from '@/lib/format';
 import { speakUrdu } from '@/lib/voice';
 import { addEntry, recentNames } from '@/store/db';
@@ -21,15 +21,11 @@ export default function AddEntry() {
   const params = useLocalSearchParams<{ voice?: string }>();
   const nameRef = useRef<TextInput>(null);
   const [name, setName] = useState('');
-  const [qty, setQty] = useState('');
-  const [unit, setUnit] = useState<Unit | undefined>(undefined);
-  const [category, setCategory] = useState<Category>('گروسری');
   const [amt, setAmt] = useState('');
 
-  const suggestions = recentNames(6);
+  const suggestions = recentNames(5);
   const valid = name.trim().length > 0 && Number(amt) > 0;
 
-  // "بول کر لکھیں" se aaya to naam field khud khul jaye (keyboard mic ready)
   useEffect(() => {
     if (params.voice) {
       speakUrdu('چیز کا نام بولیں');
@@ -47,23 +43,24 @@ export default function AddEntry() {
   function save() {
     if (!valid) return;
     const amount = Number(amt);
-    addEntry({ date: todayStr(), name, amount, category, qty: qty ? Number(qty) : undefined, unit });
-    speakUrdu(`${name} ${money(amount)} روپے محفوظ ہو گیا`);
+    addEntry({ date: todayStr(), name, amount, category: 'گروسری' });
+    speakUrdu(`${name} ${money(amount)} روپے محفوظ`);
     router.back();
   }
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={s.bar}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Ionicons name="close" size={28} color={C.soft} />
+        <Pressable onPress={() => router.back()} hitSlop={14}>
+          <Ionicons name="close" size={32} color={C.soft} />
         </Pressable>
-        <Ur size={22} weight="bold">نئی چیز</Ur>
-        <View style={{ width: 28 }} />
+        <Ur size={24} weight="bold">نئی چیز</Ur>
+        <View style={{ width: 32 }} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30, gap: 8 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Ur size={16} weight="med">چیز کا نام</Ur>
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 30, gap: 10 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {/* 1) NAAM */}
+        <Ur size={20} weight="bold">کیا چیز؟</Ur>
         <View style={s.nameRow}>
           <TextInput
             ref={nameRef}
@@ -75,71 +72,37 @@ export default function AddEntry() {
             textAlign="right"
           />
           <Pressable style={s.mic} onPress={() => { speakUrdu('بولیں'); nameRef.current?.focus(); }}>
-            <Ionicons name="mic" size={20} color={C.blue} />
+            <Ionicons name="mic" size={26} color="#fff" />
           </Pressable>
         </View>
-        <Ur size={13} color={C.soft}>🎤 دبا کر، کی بورڈ کے مائیک سے بول کر بھی لکھ سکتی ہیں</Ur>
         {suggestions.length > 0 && (
           <View style={s.chipRow}>
             {suggestions.map((sug) => (
               <Pressable key={sug} style={s.sugg} onPress={() => setName(sug)}>
-                <Ur size={16}>{sug}</Ur>
+                <Ur size={17}>{sug}</Ur>
               </Pressable>
             ))}
           </View>
         )}
 
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-          <View style={{ width: 90 }}>
-            <Ur size={16} weight="med">تعداد</Ur>
-            <TextInput
-              value={qty}
-              onChangeText={(t) => setQty(t.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="1"
-              placeholderTextColor={C.faint}
-              style={[s.input, { textAlign: 'center', marginTop: 6 }]}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Ur size={16} weight="med">اکائی</Ur>
-            <View style={[s.chipRow, { marginTop: 6 }]}>
-              {UNITS.map((u) => (
-                <Pressable key={u} style={[s.chip, unit === u && s.chipOn]} onPress={() => setUnit(unit === u ? undefined : u)}>
-                  <Ur size={15} color={unit === u ? '#fff' : C.ink}>{u}</Ur>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        </View>
-
-        <Ur size={16} weight="med" style={{ marginTop: 4 }}>قسم</Ur>
-        <View style={s.chipRow}>
-          {CATEGORY_LIST.map((cat) => (
-            <Pressable
-              key={cat}
-              style={[s.chip, category === cat && { backgroundColor: CATEGORIES[cat].color, borderColor: CATEGORIES[cat].color }]}
-              onPress={() => setCategory(cat)}
-            >
-              <Ur size={15} color={category === cat ? '#fff' : C.ink}>{CATEGORIES[cat].label}</Ur>
-            </Pressable>
-          ))}
-        </View>
-
-        <Ur size={16} weight="med" style={{ marginTop: 4 }}>قیمت (روپے)</Ur>
+        {/* 2) QEEMAT */}
+        <Ur size={20} weight="bold" style={{ marginTop: 8 }}>کتنے کی؟</Ur>
         <View style={s.amountBox}>
-          <Num size={34} weight="bold" color={amt ? C.ink : C.faint}>{amt ? num(amt) : '0'}</Num>
+          <Num size={40} weight="bold" color={amt ? C.ink : C.faint}>{amt ? num(amt) : '0'}</Num>
+          <Ur size={18} color={C.soft}>روپے</Ur>
         </View>
         <View style={s.keypad}>
           {KEYS.map((k, i) => (
             <Pressable key={i} style={[s.keyBtn, k.v === null && { backgroundColor: 'transparent', borderColor: 'transparent' }]} onPress={() => key(k.v)}>
-              {k.v === 'back' ? <Ionicons name="backspace-outline" size={24} color={C.ink} /> : <Num size={24} weight="med">{k.l}</Num>}
+              {k.v === 'back' ? <Ionicons name="backspace-outline" size={30} color={C.ink} /> : <Num size={30} weight="med">{k.l}</Num>}
             </Pressable>
           ))}
         </View>
 
-        <Pressable style={[s.save, !valid && { opacity: 0.45 }]} onPress={save} disabled={!valid}>
-          <Ur size={20} weight="bold" color="#fff" style={{ lineHeight: 30 }}>محفوظ کریں</Ur>
+        {/* 3) SAVE */}
+        <Pressable style={[s.save, !valid && { opacity: 0.4 }]} onPress={save} disabled={!valid}>
+          <Ionicons name="checkmark" size={28} color="#fff" />
+          <Ur size={23} weight="bold" color="#fff" style={{ lineHeight: 34 }}>محفوظ کریں</Ur>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -147,23 +110,20 @@ export default function AddEntry() {
 }
 
 const s = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   nameInput: {
-    flex: 1, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line2, borderRadius: 14,
-    paddingHorizontal: 14, paddingVertical: 12, fontFamily: F.urdu, fontSize: 19, color: C.ink, writingDirection: 'rtl',
+    flex: 1, backgroundColor: C.surface, borderWidth: 2, borderColor: C.line2, borderRadius: 16,
+    paddingHorizontal: 16, paddingVertical: 16, fontFamily: F.urdu, fontSize: 24, color: C.ink, writingDirection: 'rtl',
   },
-  mic: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#E9EEF7', alignItems: 'center', justifyContent: 'center' },
-  input: {
-    backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line2, borderRadius: 14,
-    paddingHorizontal: 14, paddingVertical: 12, fontFamily: F.urdu, fontSize: 19, color: C.ink, writingDirection: 'rtl',
-  },
+  mic: { width: 60, height: 60, borderRadius: 16, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 2 },
-  sugg: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
-  chip: { backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line2, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
-  chipOn: { backgroundColor: C.green, borderColor: C.green },
-  amountBox: { backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line2, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'flex-start' },
-  keypad: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  keyBtn: { width: '31%', flexGrow: 1, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line2, borderRadius: 12, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
-  save: { backgroundColor: C.green, borderRadius: 16, paddingVertical: 15, alignItems: 'center', marginTop: 14 },
+  sugg: { backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line2, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  amountBox: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    backgroundColor: C.surface, borderWidth: 2, borderColor: C.line2, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 14,
+  },
+  keypad: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8, marginTop: 2 },
+  keyBtn: { width: '31%', flexGrow: 1, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line2, borderRadius: 14, paddingVertical: 16, alignItems: 'center', justifyContent: 'center' },
+  save: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.green, borderRadius: 18, paddingVertical: 18, marginTop: 12 },
 });

@@ -46,6 +46,12 @@
         "projectId": "ab6c8c84-daa8-4f22-8d8d-788be8b1f3cf"
       }
     },
-    "owner": "arslan9t9"
+    "owner": "arslan9t9",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ab6c8c84-daa8-4f22-8d8d-788be8b1f3cf"
+    }
   }
 }

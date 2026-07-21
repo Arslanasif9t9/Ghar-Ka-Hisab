@@ -8,7 +8,7 @@ import { Ur, Num } from '@/components/ui';
 import { C } from '@/theme/tokens';
 import { money, num, dateUrdu, todayStr, currentYm } from '@/lib/format';
 import { speakUrdu } from '@/lib/voice';
-import { baqiOf, budgetOf, monthSpent, dayEntries, dayTotal, deleteEntry, type Entry } from '@/store/db';
+import { baqiOf, budgetOf, monthSpent, dayEntries, dayTotal, deleteEntry, undo, redo, history$, type Entry } from '@/store/db';
 
 function entryTitle(e: Entry): string {
   if (e.qty && e.unit) return `${e.name} ${num(e.qty)} ${e.unit}`;
@@ -20,6 +20,7 @@ export default observer(function Home() {
   const ym = currentYm();
   const baqi = baqiOf(ym);
   const items = dayEntries(today);
+  const hist = history$.get();
 
   function confirmDelete(e: Entry) {
     Alert.alert('حذف کریں؟', entryTitle(e), [
@@ -32,9 +33,17 @@ export default observer(function Home() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={s.bar}>
         <Ur size={24} weight="bold">آج</Ur>
-        <View style={s.chip}>
-          <Ionicons name="checkmark-circle" size={15} color={C.greenDeep} />
-          <Ur size={13} color={C.greenDeep} style={{ lineHeight: 20 }}>محفوظ</Ur>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Pressable disabled={!hist.undo} hitSlop={8} onPress={() => { if (undo()) speakUrdu('واپس کر دیا'); }}>
+            <Ionicons name="arrow-undo" size={23} color={hist.undo ? C.blue : C.line2} />
+          </Pressable>
+          <Pressable disabled={!hist.redo} hitSlop={8} onPress={() => { if (redo()) speakUrdu('دوبارہ کر دیا'); }}>
+            <Ionicons name="arrow-redo" size={23} color={hist.redo ? C.blue : C.line2} />
+          </Pressable>
+          <View style={s.chip}>
+            <Ionicons name="checkmark-circle" size={15} color={C.greenDeep} />
+            <Ur size={13} color={C.greenDeep} style={{ lineHeight: 20 }}>محفوظ</Ur>
+          </View>
         </View>
       </View>
 
