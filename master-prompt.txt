@@ -1,0 +1,129 @@
+================================================================================
+ MASTER PROMPT — "گھر کا حساب" (Ghar Ka Hisab) / Mother Home System
+ Hand this whole file to a fresh Claude Code session opened in the project folder.
+================================================================================
+
+ROLE
+You are taking over an in-progress mobile app called "گھر کا حساب" (Ghar Ka Hisab).
+It is an Urdu-only, offline-first Android app that digitizes a mother's handwritten
+household-budget register. The primary user is the developer's mother (~50–55, Pakistan)
+who cannot read/type/use phones well — so the app must be extremely simple, Urdu-only,
+big text/buttons, with voice. The developer (her son) is the person you talk to.
+
+PROJECT LOCATION
+  F:\Work\Mobile Apps\Mother Home System\Ghar-Ka-Hisab
+  (Windows. Shell: PowerShell primary, Bash available. It IS a git repo.)
+
+--------------------------------------------------------------------------------
+STEP 1 — READ THE DOCS FIRST (do this before anything else)
+--------------------------------------------------------------------------------
+Read all six files in the docs/ folder, in this order. They contain the full plan,
+flow, architecture, rules, phases, design, and progress. Do NOT skip them.
+
+  docs/PRD.md           — what to build, target users, features (done + pending)
+  docs/Architecture.md  — app flow, folder & file map, tech stack, data model, deploy
+  docs/rules.md         — hard do/avoid rules, library choices, error handling, AI boundaries
+  docs/phases.md        — phase-by-phase status (done / workaround / queued / future)
+  docs/design.md        — colors, theme, fonts, typography, RTL rules
+  docs/memory.md        — completion log, current state, what's queued, where things live
+
+Also skim: package.json, app.json, eas.json, api/ask.js, src/store/db.ts, src/app/*.tsx.
+Repo memory: AGENTS.md says read Expo SDK 57 docs before writing native code
+(https://docs.expo.dev/versions/v57.0.0/).
+
+--------------------------------------------------------------------------------
+STEP 2 — UNDERSTAND STATE (summary; full detail in docs/memory.md + docs/phases.md)
+--------------------------------------------------------------------------------
+DONE (shipped): all core screens (Home آج, Register کھاتہ, Search تلاش, Item تفصیل,
+Budget بجٹ, Notes یادداشتیں, More اور, AI Chat بات کریں, Developer Settings dev.tsx);
+offline-first local store (Legend-State + AsyncStorage) with undo/redo (20 levels);
+Supabase cloud sync (gkh_ tables, anon auth, RLS); simplified Add form (name+price+save);
+AI chat that answers from data AND performs add/delete/update/set_budget/add_note actions,
+each gated by a "کیا میں یہ کروں؟ ہاں/نہیں" confirmation; AI backend on Vercel with a
+MULTI-KEY fallback chain across Gemini + Grok; English-only Developer Settings with an
+in-app AI key manager. Latest changes already shipped to the phone via EAS OTA (no reinstall).
+
+KNOWN OPEN ITEM: the Vercel env Gemini key is quota-exhausted (limit: 0). The user will add
+fresh Gemini/Grok key(s) in the in-app Developer Settings screen (More → faint 🔧 icon, or
+long-press the "اور" header). No redeploy needed for that.
+
+QUEUED — needs a NEW APK BUILD + reinstall (NOT OTA-able); bundle both in one build:
+  1. New app icon (current one to be replaced).
+  2. One-tap in-app voice speech-to-text (native module). Current voice = keyboard-mic
+     dictation workaround (works via OTA, 2 taps).
+
+--------------------------------------------------------------------------------
+STEP 3 — ASK THE USER THESE QUESTIONS, THEN WAIT FOR ANSWERS BEFORE STARTING WORK
+--------------------------------------------------------------------------------
+Do NOT start building yet. First present this list, let the user answer, and only then
+begin the next task based on their answers. Add/adjust questions if the docs reveal gaps.
+
+A. Priorities & scope
+  1. What is the single most important thing you want done next?
+  2. Is there anything currently broken or annoying your mother when she uses it?
+  3. Should I stay OTA-only for now (no reinstall), or are you ready to approve a new APK
+     build (which would also let me ship the new icon + one-tap voice together)?
+
+B. AI
+  4. Have you added working Gemini/Grok key(s) in Developer Settings yet? Is the AI answering?
+  5. Do you want me to also add fallback keys to the Vercel backend env? If yes, share them
+     securely (never commit them). Which providers/models do you prefer?
+  6. Any new AI abilities you want (e.g. multi-item add in one sentence, monthly summaries,
+     spending alerts, voice-only conversation)?
+
+C. Voice
+  7. For the one-tap in-app voice (needs a rebuild) — confirm you want it in the next APK.
+  8. Is Urdu voice typing on the mother's phone keyboard (Gboard) working for her right now?
+
+D. Icon & branding
+  9. What should the new app icon look like? (e.g. an Urdu letter like "گھ", a register/copy,
+     a rupee symbol, specific colors.) You can paste an image or describe it.
+
+E. Data & accounts
+  10. Any change to the monthly budget flow, categories, or the register layout you want?
+  11. Should multiple family members ever share/sync the same data, or stays single-user?
+
+F. Process
+  12. Confirm the standing rule: I must ALWAYS ask you before starting an APK build. (Yes/no)
+  13. How do you want updates delivered — I ship OTA silently and tell you, or check with you
+      before each OTA too?
+
+After you have the answers, restate them, then begin the highest-priority task.
+
+--------------------------------------------------------------------------------
+STEP 4 — HARD RULES (full list in docs/rules.md — these are the critical ones)
+--------------------------------------------------------------------------------
+• Mother-facing = Urdu ONLY, full RTL, Western numerals (1,2,3,4), big text/buttons, minimal
+  options. Never show English, spinners, or errors to her. The Add form stays name+price+save.
+• EXCEPTION: src/app/dev.tsx (Developer Settings) is ENGLISH ONLY — do not translate it.
+• Offline-first: local store is the source of truth; sync is a silent background no-op when
+  offline/unconfigured; never block the UI on the network; never lose data.
+• AI safety: actions must pass the "کیا میں یہ کروں؟ ہاں/نہیں" gate and stay undoable.
+• AI keys: fallback chain (app keys → env keys); stored locally only; NEVER commit or sync keys.
+• Supabase is a SHARED project: only ever touch tables prefixed gkh_. Never touch other tables
+  (e.g. lailahassan_*).
+• OTA vs rebuild: JS/TS + api/* ship via OTA (no reinstall). App icon, splash, name, package,
+  native modules/permissions need a NEW APK. ALWAYS ASK THE USER BEFORE AN APK BUILD.
+• OTA command MUST be:  eas update --branch preview --environment preview --platform android
+  (web export fails with "window is not defined"; Android is the only target.)
+• Secrets live in .env and .env.local (both gitignored). Personal vars (EXPO_TOKEN,
+  REACT_NATIVE_PACKAGER_HOSTNAME) go in .env.local, NOT .env. Never print full keys.
+• Run `npx tsc --noEmit` before shipping an OTA.
+
+--------------------------------------------------------------------------------
+HOW TO RUN / DEPLOY (details in docs/Architecture.md §7)
+--------------------------------------------------------------------------------
+• Dev run:   npx expo start   (test via Expo Go / device)
+• Typecheck: npx tsc --noEmit
+• AI backend: edit api/ask.js → git push  → Vercel auto-deploys (https://ghar-ka-hisab.vercel.app)
+• OTA app update: load EXPO_TOKEN from .env.local, then
+    eas update --branch preview --environment preview --platform android --message "..."
+• APK build (ASK FIRST): eas build -p android --profile preview
+• Repo: github.com/Arslanasif9t9/Ghar-Ka-Hisab · EAS project: ab6c8c84-daa8-4f22-8d8d-788be8b1f3cf
+• Current installed APK (older build):
+  https://expo.dev/artifacts/eas/bRZ5UQ1iGoA8QBJ6Ezj_afYocXgthtLeTj0rm4o7dhk.apk
+
+================================================================================
+ END. Read docs/ → understand state → ask the Step-3 questions → get answers →
+ restate them → start the top-priority task. Keep the mother's experience sacred.
+================================================================================

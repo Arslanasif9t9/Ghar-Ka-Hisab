@@ -1,0 +1,54 @@
+# Phases — گھر کا حساب
+
+Status legend: ✅ done · 🟡 partial/workaround · 📦 queued (needs APK rebuild) · ⬜ future
+
+## Phase 0 — Plan & setup ✅
+- Requirements gathering from 5 register photos; app name "گھر کا حساب" chosen.
+- plan.md + plan.html (screen mockups) approved.
+- Expo + Expo Router + TypeScript scaffold, RTL (forceRTL), fonts, theme tokens.
+- `.env` / `.env.local` wired; repo pushed to GitHub; Vercel connected.
+
+## Phase 1 — Core register (offline-first) ✅
+- Home (آج): باقی card (tap→TTS), today's entries, day/month totals.
+- Add entry (نئی چیز): simplified to name + price + save.
+- Register (کھاتہ), Search (تلاش), Item history (تفصیل).
+- Monthly budget (بجٹ) → باقی auto-computes.
+- Notes (یادداشتیں). More (اور): text size, voice toggle, data-safe status.
+- Legend-State store + AsyncStorage persistence. Undo/redo (20 levels).
+
+## Phase 2 — Cloud sync ✅
+- Supabase gkh_ tables + RLS + anonymous auth.
+- Outbox sync engine (`sync.ts`): pull (LWW) + push (unsynced), 15s interval + on app-active.
+- Verified: offline add → reconnect → auto-sync; data isolated per anon user.
+
+## Phase 3 — AI helper ✅ (backend deployed)
+- Vercel `api/ask.js`: Urdu prompt, returns JSON answer OR action.
+- Chat (بات کریں): answers (bubble+TTS); actions gated by "کیا میں یہ کروں؟ ہاں/نہیں"; undo after.
+- Actions: add / delete / update / set_budget / add_note (`previewAiAction` + `applyAiAction`).
+
+## Phase 4 — AI robustness + admin ✅ (shipping via OTA)
+- **Multi-key fallback chain**: app keys (dev screen, ordered) → env keys; key/quota fail → next.
+- **Two providers**: Gemini + Grok (xAI, OpenAI-compatible).
+- **Stronger prompt**: auto category/date detection, computes answers from data.
+- **Developer Settings (English)**: AI key manager (add/delete/reorder/test), sync, data, info.
+- Hidden dev access: long-press "اور" header OR faint 🔧 icon in the More header.
+- ⚠️ Known issue at time of writing: the Vercel env Gemini key shows quota `limit: 0`
+  (free-tier exhausted). Fix = add fresh key(s) in the dev screen. Fallback code itself works.
+
+## Phase 5 — Voice input 🟡 / 📦
+- 🟡 **OTA now:** mic buttons focus the field + speak Urdu guidance → user uses the phone
+  keyboard's mic (Gboard Urdu voice typing). Works today, 2-tap, no reinstall.
+- 📦 **Queued (needs rebuild):** true one-tap in-app speech-to-text (app's own mic → speak →
+  text, no keyboard). Requires a native STT module (expo-speech-recognition or
+  @react-native-voice/voice) with Urdu/ur-PK locale, wired into entry.tsx + chat.tsx.
+
+## Phase 6 — Icon & packaging 📦
+- 📦 **App icon** — current icon needs replacing (native asset; batch with next build).
+- ⬜ Optional: Play Store release (production profile → app-bundle), custom splash polish.
+
+## Next build (when the user approves an APK) — bundle these together
+1. New app icon (📦 Phase 6)
+2. One-tap voice STT native module (📦 Phase 5)
+> ALWAYS ask the user before building. Do both in one build → one reinstall.
+
+See also: [memory.md](memory.md) for exact completion log and current working file.
