@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ghar Ka Hisab",
     "slug": "Ghar-Ka-Hisab",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gharkahisab",
@@ -33,6 +33,14 @@
           "backgroundColor": "#1B6B4C",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "گھر کا حساب کو بول کر لکھنے کے لیے مائیک کی اجازت درکار ہے۔",
+          "speechRecognitionPermission": "گھر کا حساب آپ کی آواز کو لکھائی میں بدلنے کے لیے تقریر کی پہچان استعمال کرتا ہے۔",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
         }
       ]
     ],

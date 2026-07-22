@@ -8,6 +8,7 @@ import { Ur, Num } from '@/components/ui';
 import { C, F } from '@/theme/tokens';
 import { num, money, todayStr } from '@/lib/format';
 import { speakUrdu } from '@/lib/voice';
+import { useDictation } from '@/lib/stt';
 import { addEntry, recentNames } from '@/store/db';
 
 const KEYS: { l: string; v: string | 'back' | null }[] = [
@@ -22,12 +23,27 @@ export default function AddEntry() {
   const nameRef = useRef<TextInput>(null);
   const [name, setName] = useState('');
   const [amt, setAmt] = useState('');
+  const dict = useDictation((t) => setName(t));
 
   const suggestions = recentNames(5);
   const valid = name.trim().length > 0 && Number(amt) > 0;
 
+  function onMic() {
+    if (dict.available) {
+      if (dict.listening) dict.stop();
+      else dict.start();
+    } else {
+      nameRef.current?.focus();
+      speakUrdu('بولنے کے لیے کی بورڈ کا مائیک دبائیں');
+    }
+  }
+
   useEffect(() => {
     if (params.voice) {
+      if (dict.available) {
+        const t = setTimeout(() => dict.start(), 350);
+        return () => clearTimeout(t);
+      }
       speakUrdu('چیز کا نام لکھیں یا کی بورڈ کے مائیک سے بولیں');
       const t = setTimeout(() => nameRef.current?.focus(), 400);
       return () => clearTimeout(t);
@@ -71,11 +87,13 @@ export default function AddEntry() {
             style={s.nameInput}
             textAlign="right"
           />
-          <Pressable style={s.mic} onPress={() => { nameRef.current?.focus(); speakUrdu('بولنے کے لیے کی بورڈ کا مائیک دبائیں'); }}>
-            <Ionicons name="mic" size={26} color="#fff" />
+          <Pressable style={[s.mic, dict.listening && { backgroundColor: C.red }]} onPress={onMic}>
+            <Ionicons name={dict.listening ? 'stop' : 'mic'} size={26} color="#fff" />
           </Pressable>
         </View>
-        <Ur size={13} color={C.faint}>🎤 مائیک دبائیں، پھر کی بورڈ کے مائیک سے بول کر لکھیں</Ur>
+        <Ur size={13} color={dict.listening ? C.red : C.faint}>
+          {dict.listening ? 'سن رہا ہوں… بولیں' : dict.available ? '🎤 مائیک دبائیں اور چیز کا نام بولیں' : '🎤 مائیک دبائیں، پھر کی بورڈ کے مائیک سے بولیں'}
+        </Ur>
         {suggestions.length > 0 && (
           <View style={s.chipRow}>
             {suggestions.map((sug) => (

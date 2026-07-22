@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Ur } from '@/components/ui';
 import { C, F } from '@/theme/tokens';
 import { speakUrdu } from '@/lib/voice';
+import { useDictation } from '@/lib/stt';
 import { todayStr } from '@/lib/format';
 import { store$, previewAiAction, applyAiAction, aiKeys, type AiAction } from '@/store/db';
 
@@ -32,6 +33,17 @@ export default function Chat() {
   ]);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const dict = useDictation((t) => setQ(t));
+
+  function onMic() {
+    if (dict.available) {
+      if (dict.listening) dict.stop();
+      else dict.start();
+    } else {
+      inputRef.current?.focus();
+      speakUrdu('بولنے کے لیے کی بورڈ کا مائیک دبائیں');
+    }
+  }
 
   function push(m: Msg) {
     setMsgs((prev) => [...prev, m]);
@@ -150,8 +162,8 @@ export default function Chat() {
       </ScrollView>
 
       <View style={s.inputBar}>
-        <Pressable style={s.mic} onPress={() => { inputRef.current?.focus(); speakUrdu('بولنے کے لیے کی بورڈ کا مائیک دبائیں'); }}>
-          <Ionicons name="mic" size={22} color={C.blue} />
+        <Pressable style={[s.mic, dict.listening && { backgroundColor: C.red }]} onPress={onMic}>
+          <Ionicons name={dict.listening ? 'stop' : 'mic'} size={22} color={dict.listening ? '#fff' : C.blue} />
         </Pressable>
         <TextInput
           ref={inputRef}
