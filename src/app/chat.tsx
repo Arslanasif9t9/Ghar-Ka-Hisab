@@ -8,7 +8,7 @@ import { Ur } from '@/components/ui';
 import { C, F } from '@/theme/tokens';
 import { speakUrdu } from '@/lib/voice';
 import { todayStr } from '@/lib/format';
-import { store$, previewAiAction, applyAiAction, type AiAction } from '@/store/db';
+import { store$, previewAiAction, applyAiAction, aiKeys, type AiAction } from '@/store/db';
 
 const AI_URL = (process.env.EXPO_PUBLIC_AI_URL || '').replace(/\/$/, '');
 
@@ -57,7 +57,7 @@ export default function Chat() {
       const r = await fetch(AI_URL + '/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, data, today: todayStr() }),
+        body: JSON.stringify({ question, data, today: todayStr(), keys: aiKeys().map((k) => ({ provider: k.provider, key: k.key })) }),
       });
       const resp = (await r.json()) as AiAction & { debug?: string };
 
@@ -150,7 +150,7 @@ export default function Chat() {
       </ScrollView>
 
       <View style={s.inputBar}>
-        <Pressable style={s.mic} onPress={() => inputRef.current?.focus()}>
+        <Pressable style={s.mic} onPress={() => { inputRef.current?.focus(); speakUrdu('بولنے کے لیے کی بورڈ کا مائیک دبائیں'); }}>
           <Ionicons name="mic" size={22} color={C.blue} />
         </Pressable>
         <TextInput

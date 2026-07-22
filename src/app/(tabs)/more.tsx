@@ -39,13 +39,16 @@ export default observer(function More() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
-      {/* Long-press header = hidden Developer Settings (sirf aap ke liye) */}
+      {/* Header — long-press ya faint gear = hidden Developer Settings (sirf aap ke liye) */}
       <Pressable
         onLongPress={() => router.push('/dev')}
         delayLongPress={700}
-        style={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 8 }}
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 6, paddingBottom: 8 }}
       >
         <Ur size={24} weight="bold">اور</Ur>
+        <Pressable onPress={() => router.push('/dev')} hitSlop={16} style={{ opacity: 0.16, padding: 4 }}>
+          <Ionicons name="construct-outline" size={18} color={C.soft} />
+        </Pressable>
       </Pressable>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 14 }} showsVerticalScrollIndicator={false}>
         <View style={s.card}>

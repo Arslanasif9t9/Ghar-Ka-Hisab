@@ -17,6 +17,8 @@ export interface Entry {
 export interface Budget { id: string; ym: string; startAmount: number; updatedAt: number; synced?: boolean; }
 export interface DayNote { id: string; date: string; text: string; updatedAt: number; deleted?: boolean; synced?: boolean; }
 export interface Settings { textScale: number; urduNumbers: boolean; voice: boolean; }
+// AI keys — device par local (Supabase par sync NAHI hoti). Fallback order = array order.
+export interface ApiKey { id: string; provider: 'gemini' | 'grok'; key: string; }
 
 // ---- persistence ----
 configureObservablePersistence({
@@ -29,8 +31,24 @@ export const store$ = observable({
   budgets: {} as Record<string, Budget>,
   notes: {} as Record<string, DayNote>,
   settings: { textScale: 1, urduNumbers: true, voice: true } as Settings,
+  dev: { keys: [] as ApiKey[] },
   seeded: false,
 });
+
+// ---- AI keys (developer settings) — local only, sync se bahar ----
+export function aiKeys(): ApiKey[] { return store$.dev.keys.get() || []; }
+export function addAiKey(provider: 'gemini' | 'grok', key: string): void {
+  const k = key.trim(); if (!k) return;
+  store$.dev.keys.set([...(store$.dev.keys.get() || []), { id: uid(), provider, key: k }]);
+}
+export function removeAiKey(id: string): void {
+  store$.dev.keys.set((store$.dev.keys.get() || []).filter((x) => x.id !== id));
+}
+export function moveAiKeyUp(id: string): void {
+  const arr = [...(store$.dev.keys.get() || [])];
+  const i = arr.findIndex((x) => x.id === id);
+  if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; store$.dev.keys.set(arr); }
+}
 
 const persistInfo = persistObservable(store$, { local: 'ghar-ka-hisab-v1' });
 export const isLoaded$ = persistInfo.state.isLoadedLocal;

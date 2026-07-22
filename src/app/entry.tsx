@@ -28,7 +28,7 @@ export default function AddEntry() {
 
   useEffect(() => {
     if (params.voice) {
-      speakUrdu('چیز کا نام بولیں');
+      speakUrdu('چیز کا نام لکھیں یا کی بورڈ کے مائیک سے بولیں');
       const t = setTimeout(() => nameRef.current?.focus(), 400);
       return () => clearTimeout(t);
     }
@@ -71,10 +71,11 @@ export default function AddEntry() {
             style={s.nameInput}
             textAlign="right"
           />
-          <Pressable style={s.mic} onPress={() => { speakUrdu('بولیں'); nameRef.current?.focus(); }}>
+          <Pressable style={s.mic} onPress={() => { nameRef.current?.focus(); speakUrdu('بولنے کے لیے کی بورڈ کا مائیک دبائیں'); }}>
             <Ionicons name="mic" size={26} color="#fff" />
           </Pressable>
         </View>
+        <Ur size={13} color={C.faint}>🎤 مائیک دبائیں، پھر کی بورڈ کے مائیک سے بول کر لکھیں</Ur>
         {suggestions.length > 0 && (
           <View style={s.chipRow}>
             {suggestions.map((sug) => (
