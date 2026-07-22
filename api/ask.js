@@ -42,9 +42,11 @@ function parseJson(raw) {
 
 // ---- Gemini ----
 async function tryGemini(key, p) {
+  // Har model ka apna free-tier quota hota hai — is liye ek model rate-limit ho to
+  // AGLA model try karo (short-circuit nahi). Sab models fail hone par hi is key ko chhodo.
   const models = process.env.GEMINI_MODEL
     ? [process.env.GEMINI_MODEL]
-    : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
+    : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-flash', 'gemini-flash-latest'];
   const prompt = p.sys + '\n\n' + p.user;
   let err = '';
   for (const model of models) {
@@ -72,8 +74,7 @@ async function tryGemini(key, p) {
         continue;
       }
       err = (j && j.error && j.error.message) || ('HTTP ' + r.status);
-      // quota/rate limit -> is key ke aur models try karna bekaar, agli key par jao
-      if (r.status === 429 || /quota|exhaust|rate/i.test(err)) return { ok: false, err: 'quota:' + err };
+      // quota/rate limit -> isi key ka AGLA model try karo (har model alag quota)
     } catch (e) { err = String(e && e.message); }
   }
   return { ok: false, err: err };

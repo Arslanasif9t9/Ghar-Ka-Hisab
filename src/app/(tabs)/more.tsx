@@ -1,4 +1,4 @@
-import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
+import { ScrollView, View, Pressable, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -46,8 +46,8 @@ export default observer(function More() {
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 6, paddingBottom: 8 }}
       >
         <Ur size={24} weight="bold">اور</Ur>
-        <Pressable onPress={() => router.push('/dev')} hitSlop={16} style={{ opacity: 0.16, padding: 4 }}>
-          <Ionicons name="construct-outline" size={18} color={C.soft} />
+        <Pressable onPress={() => router.push('/dev')} hitSlop={16} style={{ opacity: 0.45, padding: 4 }}>
+          <Ionicons name="construct-outline" size={20} color={C.soft} />
         </Pressable>
       </Pressable>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 14 }} showsVerticalScrollIndicator={false}>
@@ -91,6 +91,13 @@ export default observer(function More() {
           <Ur size={15} weight="med">انٹرنیٹ نہ ہو تو؟</Ur>
           <Ur size={14} color={C.soft} style={{ marginTop: 2 }}>فکر نہ کریں — سارا حساب فون میں محفوظ رہتا ہے۔ انٹرنیٹ آتے ہی خود اپلوڈ ہو جائے گا۔</Ur>
         </Pressable>
+
+        {/* Developer / admin — English label so the mother ignores it; son taps it to manage AI keys */}
+        <Pressable style={s.dev} onPress={() => router.push('/dev')}>
+          <Ionicons name="construct" size={18} color={C.soft} />
+          <Text style={s.devTxt}>Developer settings · AI keys</Text>
+          <Ionicons name="chevron-back" size={18} color={C.faint} />
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -107,4 +114,6 @@ const s = StyleSheet.create({
   knob: { width: 21, height: 21, borderRadius: 999, backgroundColor: '#fff', alignSelf: 'flex-end' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.greenSoft, paddingHorizontal: 11, paddingVertical: 4, borderRadius: 999 },
   note: { backgroundColor: '#FFFDF6', borderWidth: 1, borderColor: C.line2, borderRadius: 14, padding: 14 },
+  dev: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 4 },
+  devTxt: { flex: 1, fontSize: 14, fontWeight: '700', color: C.soft },
 });
