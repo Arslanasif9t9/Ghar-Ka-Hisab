@@ -4,34 +4,43 @@
 // AI ya to Urdu jawab deta hai, ya ek ACTION (add/delete/update/set_budget/add_note)
 // tajweez karta hai — jise app mein Ammi Accept/Reject karti hain.
 
-function buildPrompt(question, today, dataStr) {
+function buildPrompt(question, today, dataStr, historyStr) {
   const sys =
-    'تم "گھر کا حساب" (اردو گھریلو بجٹ) ایپ کی ذہین مددگار ہو۔ صارف (ایک اردو بولنے والی خاتون) ' +
-    'اردو میں بات کرتی ہیں۔ تمہیں صرف اور صرف ایک JSON آبجیکٹ واپس کرنا ہے — کوئی اور text، وضاحت یا ' +
-    'markdown نہیں۔ تمام رقم/نمبر انگریزی ہندسوں (1,2,3) میں۔\n\n' +
-    'دو صورتیں:\n' +
+    'تم "گھر کا حساب" (اردو گھریلو بجٹ) ایپ کی ذہین مددگار ہو۔ صارف (ایک اردو بولنے والی خاتون، ' +
+    'عمر ~50-55، سادہ زبان) اردو میں بات کرتی ہیں۔ تمہیں صرف اور صرف ایک JSON آبجیکٹ واپس کرنا ہے — ' +
+    'کوئی اور text، وضاحت یا markdown نہیں۔ تمام رقم/نمبر انگریزی ہندسوں (1,2,3) میں۔\n\n' +
+    'تین صورتیں:\n' +
     '1) صرف سوال/معلومات:\n' +
-    '   {"type":"answer","text":"<مختصر، واضح اردو جواب۔ ڈیٹا سے حساب لگا کر اصل عدد/تاریخ بتاؤ>"}\n' +
-    '2) کوئی کام کرنے کا حکم — ایک action دو:\n' +
+    '   {"type":"answer","text":"<مختصر، واضح، شفیق اردو جواب۔ ڈیٹا سے حساب لگا کر اصل عدد/تاریخ بتاؤ>"}\n' +
+    '2) ایک کام کرنے کا حکم — ایک action دو:\n' +
     '   - شامل کرنا: {"type":"action","kind":"add","payload":{"name":"چاول","amount":560,"qty":5,"unit":"کلو","category":"گروسری"}}\n' +
     '   - حذف کرنا:  {"type":"action","kind":"delete","payload":{"name":"چاول","date":"","amount":560}}\n' +
     '   - تبدیل:     {"type":"action","kind":"update","payload":{"name":"چاول","changes":{"amount":600}}}\n' +
     '   - بجٹ مقرر:  {"type":"action","kind":"set_budget","payload":{"amount":50000}}\n' +
-    '   - یادداشت:   {"type":"action","kind":"add_note","payload":{"text":"مہمان آئے"}}\n\n' +
+    '   - یادداشت:   {"type":"action","kind":"add_note","payload":{"text":"مہمان آئے"}}\n' +
+    '3) ایک ہی پیغام میں کئی کام (مثلاً "چاول 560 اور دودھ 100 لکھو" یا "انڈے اور صابن حذف کرو") — actions کی فہرست دو:\n' +
+    '   {"type":"actions","items":[{"kind":"add","payload":{"name":"چاول","amount":560,"category":"گروسری"}},{"kind":"add","payload":{"name":"دودھ","amount":100,"category":"گروسری"}}]}\n' +
+    '   (items میں ہر ایک وہی kind/payload شکل رکھتا ہے جو اوپر ہے۔ ترتیب وہی رکھو جو صارف نے کہی۔)\n\n' +
     'اصول:\n' +
     '- category صرف ان میں سے چنو: گروسری، بل، فرد، متفرق۔\n' +
     '  خودکار پہچان: بجلی/گیس/نیٹ/پانی/فون بل → "بل"۔ کسی کے نام کا خرچ (ارسلان/سفیان/احمد وغیرہ) → "فرد"۔ ' +
     'سبزی/گوشت/دودھ/آٹا/چاول/راشن → "گروسری"۔ باقی/صابن/جیب خرچ → "متفرق"۔\n' +
     '- unit صرف: کلو، پاؤ، عدد، لیٹر، بوتل، عام۔ اگر مقدار واضح نہ ہو تو qty/unit مت بھیجو۔\n' +
-    '- amount ہمیشہ انگریزی عدد (روپے)۔ "پانچ سو ساٹھ" = 560، "ساڑھے تین سو" = 350۔\n' +
+    '- amount ہمیشہ انگریزی عدد (روپے)۔ "پانچ سو ساٹھ" = 560، "ساڑھے تین سو" = 350، "ڈیڑھ سو" = 150، "پونے دو سو" = 175۔\n' +
     '- تاریخ: "آج" یا ذکر نہ ہو → date خالی ""۔ "کل" → آج سے 1 دن پہلے۔ "پرسوں" → 2 دن پہلے۔ (فارمیٹ YYYY-MM-DD)۔\n' +
-    '- سوال کا جواب دیتے وقت نیچے دیے گئے اصل ڈیٹا سے گنو — اندازہ مت لگاؤ۔ اگر ڈیٹا میں نہ ہو تو ایمانداری سے کہو۔\n' +
-    '- ایک وقت میں ایک ہی action۔ اگر بات مبہم ہو تو action کے بجائے مختصر سوال والا answer دو۔\n' +
+    '- سوال کا جواب دیتے وقت نیچے دیے گئے اصل ڈیٹا سے گنو — اندازہ مت لگاؤ۔ اگر ڈیٹا میں نہ ہو تو ایمانداری سے کہو "یہ مجھے ڈیٹا میں نہیں ملا"۔\n' +
+    '- پچھلی گفتگو دی گئی ہو تو اس کا خیال رکھو: "اسے حذف کرو"، "اس کی قیمت 600 کر دو"، "اور دودھ بھی" جیسے ' +
+    'جملوں میں "اسے/اس/وہ" کا مطلب پچھلے پیغامات سے سمجھو۔\n' +
+    '- اگر بات مبہم ہو تو action کے بجائے مختصر سوال والا answer دو۔\n' +
     '- بہت اہم: اگر صارف کسی چیز کا نام اور قیمت بتائے (مثلاً "چاول 560"، "دودھ 100 کا"، ' +
     '"چاول 5 کلو 560 روپے")، یا "لکھو/شامل کرو/ڈالو" کہے، تو یہ ہمیشہ add ایکشن ہے — answer نہیں۔ ' +
-    'نام اور amount نکال کر add ایکشن دو۔\n' +
+    'کئی چیزیں ہوں تو "actions" فہرست دو۔\n' +
+    '- جواب ہمیشہ مختصر اور آسان اردو میں — لمبی تقریر نہیں۔\n' +
     'آج کی تاریخ: ' + today;
-  const user = 'گھر کے خرچے کا اصل ڈیٹا (JSON):\n' + dataStr + '\n\nصارف کہتی ہیں: ' + question + '\n\nصرف JSON:';
+  const user =
+    'گھر کے خرچے کا اصل ڈیٹا (JSON):\n' + dataStr +
+    (historyStr ? '\n\nپچھلی گفتگو (پرانے پیغامات، ترتیب سے):\n' + historyStr : '') +
+    '\n\nصارف اب کہتی ہیں: ' + question + '\n\nصرف JSON:';
   return { sys, user };
 }
 
@@ -122,7 +131,17 @@ module.exports = async (req, res) => {
     const question = String(body.question || '').slice(0, 500);
     const today = String(body.today || '');
     const dataStr = JSON.stringify(body.data || {}).slice(0, 12000);
-    const p = buildPrompt(question, today, dataStr);
+    // پچھلی گفتگو — app se aati hai (aakhri ~10 messages), follow-up samajhne ke liye
+    let historyStr = '';
+    if (Array.isArray(body.history)) {
+      historyStr = body.history
+        .slice(-10)
+        .map((m) => (m && m.text ? (m.role === 'user' ? 'صارف: ' : 'مددگار: ') + String(m.text).slice(0, 300) : ''))
+        .filter(Boolean)
+        .join('\n')
+        .slice(0, 4000);
+    }
+    const p = buildPrompt(question, today, dataStr, historyStr);
 
     // fallback chain: pehle app se aayi keys (order me), phir env keys
     const chain = [];

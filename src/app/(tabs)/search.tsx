@@ -9,6 +9,7 @@ import { Ur, Num } from '@/components/ui';
 import { C, F } from '@/theme/tokens';
 import { money, num, dateUrdu } from '@/lib/format';
 import { speakUrdu } from '@/lib/voice';
+import { useDictation } from '@/lib/stt';
 import { searchEntries, type Entry } from '@/store/db';
 
 function entryTitle(e: Entry): string {
@@ -18,6 +19,16 @@ function entryTitle(e: Entry): string {
 export default observer(function Search() {
   const [q, setQ] = useState('');
   const results = searchEntries(q);
+  const dict = useDictation((t) => setQ(t));
+
+  function onMic() {
+    if (dict.available) {
+      if (dict.listening) dict.stop();
+      else dict.start();
+    } else {
+      speakUrdu('کوئی چیز لکھ کر تلاش کریں');
+    }
+  }
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
@@ -30,14 +41,14 @@ export default observer(function Search() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder="مثلاً چاول"
+            placeholder="یہاں چیز کا نام لکھیں"
             placeholderTextColor={C.faint}
             style={s.input}
             textAlign="right"
             autoFocus
           />
-          <Pressable hitSlop={8} onPress={() => speakUrdu('کوئی چیز لکھ کر تلاش کریں')}>
-            <Ionicons name="mic" size={22} color={C.blue} />
+          <Pressable hitSlop={8} onPress={onMic}>
+            <Ionicons name={dict.listening ? 'stop' : 'mic'} size={22} color={dict.listening ? C.red : C.blue} />
           </Pressable>
         </View>
 

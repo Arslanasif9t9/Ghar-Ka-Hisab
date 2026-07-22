@@ -82,7 +82,7 @@ export default function AddEntry() {
             ref={nameRef}
             value={name}
             onChangeText={setName}
-            placeholder="مثلاً چاول"
+            placeholder="یہاں چیز کا نام لکھیں"
             placeholderTextColor={C.faint}
             style={s.nameInput}
             textAlign="right"

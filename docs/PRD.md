@@ -59,7 +59,11 @@ The paper register has two pain points:
 
 - **One-tap Urdu voice (native STT)** ✅ v1.1.0 — tap the app's own mic → speak → text, in the
   Add form and AI chat (expo-speech-recognition, `ur-PK`, guarded fallback to keyboard mic).
+  ✅ AI-v2 OTA: also in Search + Notes; silence window ~3s so she has time to think.
 - **New app icon** ✅ v1.1.0 — cream "home + ledger lines" on green.
+- **AI v2** ✅ (OTA): conversation history (follow-ups understood), multi-action in one
+  sentence ("چاول 560 اور دودھ 100 لکھو"), and a "خودکار" auto-accept toggle in the chat
+  header (apply without asking; undo always available; default OFF).
 
 ### Future (not built — for a later session)
 - Even smarter AI (multi-item add, summaries, alerts), more languages/voices, Play Store release.

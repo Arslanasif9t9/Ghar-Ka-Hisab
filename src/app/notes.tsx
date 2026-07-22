@@ -9,11 +9,23 @@ import { Ur } from '@/components/ui';
 import { C, F } from '@/theme/tokens';
 import { dateUrdu, todayStr } from '@/lib/format';
 import { speakUrdu } from '@/lib/voice';
+import { useDictation } from '@/lib/stt';
 import { store$, addNote, deleteNote, type DayNote } from '@/store/db';
 
 export default observer(function NotesScreen() {
   const inputRef = useRef<TextInput>(null);
   const [text, setText] = useState('');
+  const dict = useDictation((t) => setText(t));
+
+  function onMic() {
+    if (dict.available) {
+      if (dict.listening) dict.stop();
+      else dict.start();
+    } else {
+      inputRef.current?.focus();
+      speakUrdu('بولنے کے لیے کی بورڈ کا مائیک دبائیں');
+    }
+  }
 
   const notes = (Object.values(store$.notes.get()) as DayNote[])
     .filter((n) => n && !n.deleted)
@@ -42,13 +54,13 @@ export default observer(function NotesScreen() {
             ref={inputRef}
             value={text}
             onChangeText={setText}
-            placeholder="مثلاً: مہمان آئے"
+            placeholder="یہاں یادداشت لکھیں"
             placeholderTextColor={C.faint}
             style={s.input}
             textAlign="right"
           />
-          <Pressable style={s.mic} onPress={() => inputRef.current?.focus()}>
-            <Ionicons name="mic" size={20} color={C.blue} />
+          <Pressable style={[s.mic, dict.listening && { backgroundColor: C.red }]} onPress={onMic}>
+            <Ionicons name={dict.listening ? 'stop' : 'mic'} size={20} color={dict.listening ? '#fff' : C.blue} />
           </Pressable>
         </View>
         <Pressable style={[s.add, !text.trim() && { opacity: 0.45 }]} onPress={add} disabled={!text.trim()}>

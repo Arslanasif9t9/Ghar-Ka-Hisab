@@ -16,7 +16,7 @@ export interface Entry {
 }
 export interface Budget { id: string; ym: string; startAmount: number; updatedAt: number; synced?: boolean; }
 export interface DayNote { id: string; date: string; text: string; updatedAt: number; deleted?: boolean; synced?: boolean; }
-export interface Settings { textScale: number; urduNumbers: boolean; voice: boolean; }
+export interface Settings { textScale: number; urduNumbers: boolean; voice: boolean; autoAccept: boolean; }
 // AI keys — device par local (Supabase par sync NAHI hoti). Fallback order = array order.
 export interface ApiKey { id: string; provider: 'gemini' | 'grok'; key: string; }
 
@@ -30,7 +30,7 @@ export const store$ = observable({
   entries: {} as Record<string, Entry>,
   budgets: {} as Record<string, Budget>,
   notes: {} as Record<string, DayNote>,
-  settings: { textScale: 1, urduNumbers: true, voice: true } as Settings,
+  settings: { textScale: 1, urduNumbers: true, voice: true, autoAccept: false } as Settings,
   dev: { keys: [] as ApiKey[] },
   seeded: false,
 });

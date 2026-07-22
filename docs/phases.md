@@ -47,6 +47,13 @@ Status legend: ✅ done · 🟡 partial/workaround · 📦 queued (needs APK reb
 - ✅ Built as APK (EAS preview profile), version 1.1.0.
 - ⬜ Optional future: Play Store release (production profile → app-bundle).
 
+## Phase 7 — AI v2 ✅ (OTA, post-v1.1.0)
+- ✅ Conversation history sent with every question (last 10 messages) → follow-ups work.
+- ✅ Multi-action: `{type:"actions",items:[...]}` — one sentence, many adds/deletes.
+- ✅ Auto-accept toggle ("خودکار") in chat header — apply without confirmation (undo stays).
+- ✅ Mic silence timeout ~3s (androidIntentOptions in stt.ts). Search/Notes mics use real STT.
+- ✅ Placeholders de-confused ("مثلاً چاول" → "یہاں چیز کا نام لکھیں").
+
 ## Nothing queued
 All previously-queued items shipped in v1.1.0. Future changes go through a fresh Claude session
 using master-prompt.txt (and ALWAYS ask before an APK build).

@@ -31,6 +31,10 @@ These are hard rules. Breaking them breaks the product's promise to a non-techni
 ## 4. AI boundaries (safety)
 - ✅ AI may propose add/delete/update/set_budget/add_note — but the app MUST show
   "کیا میں یہ کروں؟ ہاں/نہیں" and only act on explicit Yes (`applyAiAction`).
+  **Exception (user-approved):** the "خودکار" (auto-accept) toggle in the chat header
+  (`settings.autoAccept`, default OFF) applies actions without asking. Undo must ALWAYS remain.
+- ✅ Multi-action responses (`{type:"actions",items:[...]}`) are allowed; the confirm card
+  lists all of them and one ہاں applies all.
 - ✅ Every applied action is undoable (snapshot-based undo/redo, 20 levels).
 - ✅ AI answers must be computed from the passed data, not guessed.
 - ❌ AI never mutates data directly without the confirmation gate.

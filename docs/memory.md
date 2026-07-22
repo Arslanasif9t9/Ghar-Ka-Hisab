@@ -29,6 +29,22 @@
 - Future changes: the user will bring them to a fresh Claude session (see master-prompt.txt).
 
 ## Completed log
+### 2026-07-22 (evening — AI v2 OTA: history, multi-action, auto-accept, mic timing)
+- ✅ **AI conversation history** — `chat.tsx` now sends the last 10 messages as `history[]`;
+  `api/ask.js` includes them in the prompt so follow-ups ("اسے حذف کرو", "اور دودھ بھی") work.
+- ✅ **Multi-action AI** — new response shape `{type:"actions",items:[{kind,payload},...]}`.
+  One sentence can add/delete several items. `chat.tsx` normalizes single/multi into a list,
+  previews all, shows ONE combined "کیا میں یہ N کام کروں؟" card (ہاں، سب کریں / نہیں).
+- ✅ **Auto-accept toggle** — "خودکار" pill in the chat header (flash icon). ON = actions apply
+  without asking (still undoable via ↶). Persisted as `settings.autoAccept` (default OFF).
+- ✅ **Mic silence window 1s → ~3s** — `stt.ts` passes `androidIntentOptions`
+  (COMPLETE/POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS=3000, MINIMUM_LENGTH=4000). JS-level, OTA-safe.
+- ✅ **Placeholder fix** — "مثلاً چاول" confused the mother (she thought چاول was already written).
+  Now: entry/search = "یہاں چیز کا نام لکھیں", notes = "یہاں یادداشت لکھیں".
+- ✅ **Real voice in Search + Notes** — their mics now use the guarded `useDictation()` too.
+- ✅ Stronger Urdu prompt (ڈیڑھ سو=150 etc., shorter kinder answers, history rules).
+- ✅ `npx tsc --noEmit` clean. Shipped via git push (Vercel) + `eas update` (Android OTA).
+
 ### 2026-07-22 (final v1.1.0 build)
 - ✅ **New app icon** — cream "home + 3 ledger lines" on green gradient (register metaphor).
   Rendered via `scripts/render-icons.cjs` (@resvg/resvg-js) → icon.png, adaptive

@@ -51,6 +51,12 @@ export function useDictation(onText: (t: string) => void) {
         continuous: false,
         requiresOnDeviceRecognition: false,
         addsPunctuation: false,
+        // Khamoshi par foran band na ho — ammi ko sochne ka waqt mile (~3 second)
+        androidIntentOptions: {
+          EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 3000,
+          EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS: 3000,
+          EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS: 4000,
+        },
       });
       setListening(true);
       return true;
