@@ -47,9 +47,11 @@ expo-speech-recognition, guarded, in the Add form and AI chat). Shipped as the v
 FINAL APK (v1.1.0):
   https://expo.dev/artifacts/eas/EhsxpIGuAc7DqcE0sA5-VioZhYmgzjKaArqgtTw8Xn4.apk
 
-KNOWN OPEN ITEM: the Vercel env Gemini key is quota-exhausted (limit: 0). The user will add
-fresh Gemini/Grok key(s) in the in-app Developer Settings screen (More → faint 🔧 icon, or
-long-press the "اور" header). No redeploy needed for that.
+KNOWN OPEN ITEM: the AI works, but the single free Gemini key is rate-limited (~20 req/min shared
+across models). Under burst use it says "try again shortly". Fix = the user adds a 2nd/3rd key
+(another Google project, or a Grok key) in Developer Settings. Developer Settings is reached from
+the More (اور) tab: a visible "Developer settings · AI keys" button at the BOTTOM of the screen
+(English label), the 🔧 gear in the More header, or long-pressing the "اور" header. No redeploy.
 
 QUEUED: nothing. All prior queued items (icon, one-tap voice) shipped in v1.1.0. New requests
 come from the user — see Step 3.

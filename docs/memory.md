@@ -13,9 +13,15 @@
 - **Currently working file(s):** none mid-edit. Last work = final v1.1.0 build + docs update.
 
 ## ⚠️ Open item needing the user
-- The Vercel env Gemini key is **quota `limit: 0`** (free tier exhausted) — AI can't answer until
-  a fresh key is added. Plan (user's choice): user adds Gemini/Grok key(s) in the in-app
-  **Developer Settings** screen. No redeploy needed.
+- **AI works but the single free Gemini key is rate-limited** (~20 requests/min shared across
+  models on the free tier). Under quick/burst use it replies "تھوڑی دیر بعد دوبارہ کوشش کریں".
+  Backend now tries all Gemini models per key (each model has its own quota) — helps, but all
+  models share the same project's per-minute cap. **Real fix: add a 2nd/3rd key** (different
+  Google project, or a Grok key) in **Developer settings** → combined quota + the strong
+  gemini-2.5-flash stays available (better action quality). This is the user's to do.
+- **Developer settings is now clearly findable:** a visible **"Developer settings · AI keys"**
+  button at the BOTTOM of the More (اور) screen (English label, so the mother ignores it), plus
+  the brighter 🔧 gear in the More header and the long-press-header shortcut.
 
 ## Queue — nothing pending
 - App icon: ✅ done (new home+ledger icon in v1.1.0).
