@@ -34,23 +34,25 @@ Repo memory: AGENTS.md says read Expo SDK 57 docs before writing native code
 --------------------------------------------------------------------------------
 STEP 2 — UNDERSTAND STATE (summary; full detail in docs/memory.md + docs/phases.md)
 --------------------------------------------------------------------------------
-DONE (shipped): all core screens (Home آج, Register کھاتہ, Search تلاش, Item تفصیل,
-Budget بجٹ, Notes یادداشتیں, More اور, AI Chat بات کریں, Developer Settings dev.tsx);
-offline-first local store (Legend-State + AsyncStorage) with undo/redo (20 levels);
-Supabase cloud sync (gkh_ tables, anon auth, RLS); simplified Add form (name+price+save);
-AI chat that answers from data AND performs add/delete/update/set_budget/add_note actions,
-each gated by a "کیا میں یہ کروں؟ ہاں/نہیں" confirmation; AI backend on Vercel with a
-MULTI-KEY fallback chain across Gemini + Grok; English-only Developer Settings with an
-in-app AI key manager. Latest changes already shipped to the phone via EAS OTA (no reinstall).
+CURRENT VERSION: v1.1.0 (final APK below). DONE (shipped): all core screens (Home آج, Register
+کھاتہ, Search تلاش, Item تفصیل, Budget بجٹ, Notes یادداشتیں, More اور, AI Chat بات کریں,
+Developer Settings dev.tsx); offline-first local store (Legend-State + AsyncStorage) with
+undo/redo (20 levels); Supabase cloud sync (gkh_ tables, anon auth, RLS); simplified Add form
+(name+price+save); AI chat that answers from data AND performs add/delete/update/set_budget/
+add_note actions, each gated by a "کیا میں یہ کروں؟ ہاں/نہیں" confirmation; AI backend on Vercel
+with a MULTI-KEY fallback chain across Gemini + Grok; English-only Developer Settings with an
+in-app AI key manager; NEW home+ledger app icon; ONE-TAP Urdu voice (native speech-to-text via
+expo-speech-recognition, guarded, in the Add form and AI chat). Shipped as the v1.1.0 APK.
+
+FINAL APK (v1.1.0):
+  https://expo.dev/artifacts/eas/EhsxpIGuAc7DqcE0sA5-VioZhYmgzjKaArqgtTw8Xn4.apk
 
 KNOWN OPEN ITEM: the Vercel env Gemini key is quota-exhausted (limit: 0). The user will add
 fresh Gemini/Grok key(s) in the in-app Developer Settings screen (More → faint 🔧 icon, or
 long-press the "اور" header). No redeploy needed for that.
 
-QUEUED — needs a NEW APK BUILD + reinstall (NOT OTA-able); bundle both in one build:
-  1. New app icon (current one to be replaced).
-  2. One-tap in-app voice speech-to-text (native module). Current voice = keyboard-mic
-     dictation workaround (works via OTA, 2 taps).
+QUEUED: nothing. All prior queued items (icon, one-tap voice) shipped in v1.1.0. New requests
+come from the user — see Step 3.
 
 --------------------------------------------------------------------------------
 STEP 3 — ASK THE USER THESE QUESTIONS, THEN WAIT FOR ANSWERS BEFORE STARTING WORK
@@ -72,12 +74,13 @@ B. AI
      spending alerts, voice-only conversation)?
 
 C. Voice
-  7. For the one-tap in-app voice (needs a rebuild) — confirm you want it in the next APK.
-  8. Is Urdu voice typing on the mother's phone keyboard (Gboard) working for her right now?
+  7. Is the one-tap in-app voice (native STT, shipped in v1.1.0) working for your mother when she
+     taps the mic and speaks Urdu? Any accuracy/permission issues?
+  8. If not, should I keep the native STT or fall back to keyboard-mic guidance?
 
 D. Icon & branding
-  9. What should the new app icon look like? (e.g. an Urdu letter like "گھ", a register/copy,
-     a rupee symbol, specific colors.) You can paste an image or describe it.
+  9. The v1.1.0 icon is a cream "home + ledger lines" on green. Do you want any change to it or
+     the app name/colors? (Icon changes need a rebuild.)
 
 E. Data & accounts
   10. Any change to the monthly budget flow, categories, or the register layout you want?
@@ -120,8 +123,8 @@ HOW TO RUN / DEPLOY (details in docs/Architecture.md §7)
     eas update --branch preview --environment preview --platform android --message "..."
 • APK build (ASK FIRST): eas build -p android --profile preview
 • Repo: github.com/Arslanasif9t9/Ghar-Ka-Hisab · EAS project: ab6c8c84-daa8-4f22-8d8d-788be8b1f3cf
-• Current installed APK (older build):
-  https://expo.dev/artifacts/eas/bRZ5UQ1iGoA8QBJ6Ezj_afYocXgthtLeTj0rm4o7dhk.apk
+• Latest APK (v1.1.0, build 7768e100):
+  https://expo.dev/artifacts/eas/EhsxpIGuAc7DqcE0sA5-VioZhYmgzjKaArqgtTw8Xn4.apk
 
 ================================================================================
  END. Read docs/ → understand state → ask the Step-3 questions → get answers →

@@ -35,20 +35,20 @@ Status legend: ✅ done · 🟡 partial/workaround · 📦 queued (needs APK reb
 - ⚠️ Known issue at time of writing: the Vercel env Gemini key shows quota `limit: 0`
   (free-tier exhausted). Fix = add fresh key(s) in the dev screen. Fallback code itself works.
 
-## Phase 5 — Voice input 🟡 / 📦
-- 🟡 **OTA now:** mic buttons focus the field + speak Urdu guidance → user uses the phone
-  keyboard's mic (Gboard Urdu voice typing). Works today, 2-tap, no reinstall.
-- 📦 **Queued (needs rebuild):** true one-tap in-app speech-to-text (app's own mic → speak →
-  text, no keyboard). Requires a native STT module (expo-speech-recognition or
-  @react-native-voice/voice) with Urdu/ur-PK locale, wired into entry.tsx + chat.tsx.
+## Phase 5 — Voice input ✅ (v1.1.0)
+- ✅ **One-tap in-app speech-to-text** via `expo-speech-recognition` (native), Urdu `ur-PK`.
+  App's own mic → speak → text, in the Add form and the AI chat. Mic shows a listening state.
+- ✅ Guarded (`src/lib/stt.ts`): if the native module isn't available it silently falls back to
+  focusing the field so the phone keyboard's mic (Gboard Urdu voice typing) can be used. No crash.
 
-## Phase 6 — Icon & packaging 📦
-- 📦 **App icon** — current icon needs replacing (native asset; batch with next build).
-- ⬜ Optional: Play Store release (production profile → app-bundle), custom splash polish.
+## Phase 6 — Icon & packaging ✅ (v1.1.0)
+- ✅ **New app icon** — cream "home + ledger lines" on green (register metaphor). All variants
+  (icon, adaptive fg/bg/mono, splash, favicon) rendered via `scripts/render-icons.cjs`.
+- ✅ Built as APK (EAS preview profile), version 1.1.0.
+- ⬜ Optional future: Play Store release (production profile → app-bundle).
 
-## Next build (when the user approves an APK) — bundle these together
-1. New app icon (📦 Phase 6)
-2. One-tap voice STT native module (📦 Phase 5)
-> ALWAYS ask the user before building. Do both in one build → one reinstall.
+## Nothing queued
+All previously-queued items shipped in v1.1.0. Future changes go through a fresh Claude session
+using master-prompt.txt (and ALWAYS ask before an APK build).
 
-See also: [memory.md](memory.md) for exact completion log and current working file.
+See also: [memory.md](memory.md) for exact completion log and the current APK link.

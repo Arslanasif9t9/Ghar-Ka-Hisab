@@ -57,13 +57,12 @@ The paper register has two pain points:
   add/delete/reorder, Test), Supabase status + force sync, data export/reseed/clear, app info.
 - **Cloud sync:** anonymous Supabase auth, offline outbox, last-write-wins, soft delete.
 
-### Pending / queued (need a new APK build + reinstall — NOT OTA-able)
-1. **App icon** — current icon needs replacing (native asset).
-2. **One-tap in-app voice (real STT)** — tap app's own mic → speak → text, without the keyboard.
-   Needs a native speech-recognition module. Current OTA workaround = keyboard mic dictation.
+- **One-tap Urdu voice (native STT)** ✅ v1.1.0 — tap the app's own mic → speak → text, in the
+  Add form and AI chat (expo-speech-recognition, `ur-PK`, guarded fallback to keyboard mic).
+- **New app icon** ✅ v1.1.0 — cream "home + ledger lines" on green.
 
-### Future
-- Even smarter AI, more languages/voices, Play Store release.
+### Future (not built — for a later session)
+- Even smarter AI (multi-item add, summaries, alerts), more languages/voices, Play Store release.
 
 ## 7. Success criteria
 - Mother can add an expense in < 10 seconds without help.

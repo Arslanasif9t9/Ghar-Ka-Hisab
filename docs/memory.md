@@ -4,26 +4,39 @@
 > Dates are absolute (project timezone). Newest at top of each section.
 
 ## Current state (as of 2026-07-22)
-- **App:** functionally complete for daily use. Installed APK is on the mother's phone.
-- **Latest OTA shipped:** branch `preview`, runtime `1.0.0`, platform android,
-  update group `1fd9c8c3-2f3a-4e26-b32e-a9ea03510c68` (commit `7d376ad`) — "Stronger AI +
-  Gemini/Grok fallback keys, dev key manager, voice hints". Reaches the phone on app restart.
+- **App:** feature-complete for v1. **Final APK = v1.1.0** (build `7768e100`, below).
+- **Latest APK (v1.1.0, install this):**
+  https://expo.dev/artifacts/eas/EhsxpIGuAc7DqcE0sA5-VioZhYmgzjKaArqgtTw8Xn4.apk
+  Contains: new home+ledger app icon, one-tap Urdu voice (native STT), + everything prior.
+  Runtime version is now `1.1.0` (native module added). In-place update over 1.0.0 (data safe).
 - **AI backend:** deployed on Vercel (`api/ask.js`) via git push. Multi-key Gemini+Grok fallback.
-- **Currently working file(s):** documentation set in `docs/` (this file was just created).
-  No app source file is mid-edit.
+- **Currently working file(s):** none mid-edit. Last work = final v1.1.0 build + docs update.
 
 ## ⚠️ Open item needing the user
 - The Vercel env Gemini key is **quota `limit: 0`** (free tier exhausted) — AI can't answer until
   a fresh key is added. Plan (user's choice): user adds Gemini/Grok key(s) in the in-app
-  **Developer Settings** screen after this OTA lands. No redeploy needed.
+  **Developer Settings** screen. No redeploy needed.
 
-## 📦 Queue (needs a new APK build + reinstall — ASK USER FIRST)
-1. **App icon** replacement (native asset).
-2. **One-tap in-app voice STT** native module (expo-speech-recognition / @react-native-voice/voice).
-Bundle both into ONE build → one reinstall.
+## Queue — nothing pending
+- App icon: ✅ done (new home+ledger icon in v1.1.0).
+- One-tap voice STT: ✅ done (expo-speech-recognition, guarded, in v1.1.0).
+- Future changes: the user will bring them to a fresh Claude session (see master-prompt.txt).
 
 ## Completed log
-### 2026-07-22
+### 2026-07-22 (final v1.1.0 build)
+- ✅ **New app icon** — cream "home + 3 ledger lines" on green gradient (register metaphor).
+  Rendered via `scripts/render-icons.cjs` (@resvg/resvg-js) → icon.png, adaptive
+  foreground/background/monochrome, splash-icon.png, favicon.png. Verified visually.
+- ✅ **One-tap Urdu voice (native STT)** — added `expo-speech-recognition` (v56.0.1), config
+  plugin in app.json (mic permission + Google speech package). `src/lib/stt.ts` = guarded
+  `useDictation()` hook (falls back silently if native module unavailable → keyboard mic).
+  Wired into `entry.tsx` (Add form mic) and `chat.tsx` (AI mic); mic turns red + stop icon
+  while listening. Lang `ur-PK`.
+- ✅ **Version bump 1.0.0 → 1.1.0** (native change → new runtimeVersion, clean OTA separation).
+- ✅ **EAS APK build (preview profile)** build id `7768e100-7881-43bd-8c5e-467f5d999f83` →
+  FINISHED. Same keystore as before (in-place update). Commit `89aeef7`.
+
+### 2026-07-22 (earlier today)
 - ✅ Created `docs/` documentation set: PRD, Architecture, rules, phases, design, memory
   + `master-prompt.txt` at project root.
 - ✅ Published Android OTA (see "Latest OTA shipped" above). Note: OTA export MUST use
